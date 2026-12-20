@@ -19,7 +19,8 @@ describe "add" do
   done
 
   it "rejects text" do
-    run -2 { add 2 x }
+    local input: string = "x"
+    run -2 { add 2 "$input" }
     expect "$stderr" to-contain "must be a number"
   done
 
@@ -39,6 +40,7 @@ $ lvx gh:cardmagic/lest@^0
 - `describe` and `it` take a block: `do … done` over several lines, or `{ … }` on one line.
 - Each test runs in its own subshell. A test cannot change the variables, the functions, or the folder of the next test.
 - A failed `expect` stops the test. The report shows the file, the line, the expected value, the received value, and the lines around the `expect`.
+- In a strong file, `lsc` checks literal arguments before the run. Thus `run -2 { add 2 x }` is a type error, and the file does not run. To test the runtime check, give the text in a variable.
 
 ## Run the tests
 
