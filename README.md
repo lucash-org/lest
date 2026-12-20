@@ -1,6 +1,6 @@
 # lest
 
-lest is a test framework for [lucash](https://github.com/cardmagic/lucash), in the style of vitest. lucash is a regular old bash shell with modern gradual typing. lest is a lucash package: you get it from GitHub with `import`, and lucash runs it.
+lest is a test framework for [lucash](https://github.com/lucash-org/lucash), in the style of vitest. lucash is a regular old bash shell with modern gradual typing. lest is a lucash package: you get it from GitHub with `import`, and lucash runs it.
 
 Each file of lest is `# typed: strong`, and lest has no `# lsc-expect-error` line. Thus a strong test file can import lest, and `lsc` checks each call to lest.
 
