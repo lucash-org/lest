@@ -10,7 +10,7 @@ Each file of lest is `# typed: strong`, and lest has no `# lsc-expect-error` lin
 
 ```bash
 # typed: strong
-import { describe, it, expect, run } from "gh:cardmagic/lest@^0"
+import { describe, it, expect, run } from "gh:lucash-org/lest@^0"
 import { add } from "./math.lsh"
 
 describe "add" do
@@ -29,7 +29,7 @@ done
 ```
 
 ```console
-$ lvx gh:cardmagic/lest@^0
+$ lvx gh:lucash-org/lest@^0
  ✓ math.test.lsh (3 tests) 41ms
 
  Test Files  1 passed (1)
@@ -46,8 +46,8 @@ $ lvx gh:cardmagic/lest@^0
 
 | Command | What it does |
 |---|---|
-| `lvx gh:cardmagic/lest@^0 [OPTIONS] [PATH...]` | Runs lest without an install. |
-| `lv tool install gh:cardmagic/lest` | Installs the `lest` command. |
+| `lvx gh:lucash-org/lest@^0 [OPTIONS] [PATH...]` | Runs lest without an install. |
+| `lv tool install gh:lucash-org/lest` | Installs the `lest` command. |
 | `lest` | Runs each `*.test.lsh` file in the current folder and in its subfolders. |
 | `lest test/math.test.lsh:12` | Runs the test or the `describe` on line 12. |
 | `lucash test/math.test.lsh` | Runs one test file without the runner, with a short report. |
