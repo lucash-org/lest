@@ -11,9 +11,9 @@ function lest-code-frame(file: string, line: number): boolean {
   echo
   while IFS= read -r text; do
     if ((number == line)); then
-      printf '   %s> %3s |%s %s\n' "$__lest_red" "$number" "$__lest_plain" "$text"
+      printf '   %s> %3s |%s%s\n' "$__lest_red" "$number" "$__lest_plain" "${text:+ $text}"
     else
-      printf '   %s  %3s |%s %s\n' "$__lest_dim" "$number" "$__lest_plain" "$text"
+      printf '   %s  %3s |%s%s\n' "$__lest_dim" "$number" "$__lest_plain" "${text:+ $text}"
     fi
     number=$((number + 1))
   done < <(sed -n "${number},$((line + 2))p" "$file")

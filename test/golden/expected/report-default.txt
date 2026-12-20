@@ -36,7 +36,7 @@ Failed tests
  the body returned status 1
 
        9 |   done
-      10 | 
+      10 |
    >  11 |   it "fails when the body returns a status" do
       12 |     [[ -d /no/such/folder ]]
       13 |   done
@@ -46,7 +46,7 @@ Failed tests
  the test stopped with status 0 before its end
 
       13 |   done
-      14 | 
+      14 |
    >  15 |   it "fails when the body calls exit" do
       16 |     exit 0
       17 |   done
@@ -59,9 +59,9 @@ Failed tests
    received: abc
 
       17 |   done
-      18 | 
+      18 |
    >  19 |   it "checks with not" { expect "abc" not to-contain "b" }
-      20 | 
+      20 |
       21 |   it-fails "passes when the body fails" { expect 1 to-be 2 }
 
  FAIL  test/golden/fixtures/fail.lsh > failures > fails when the body passes
@@ -69,7 +69,7 @@ Failed tests
  the test passed, but it-fails expects a failure
 
       21 |   it-fails "passes when the body fails" { expect 1 to-be 2 }
-      22 | 
+      22 |
    >  23 |   it-fails "fails when the body passes" { expect 1 to-be 1 }
       24 | done
 
@@ -100,18 +100,18 @@ Failed tests
    expected: 1
    received: 0
 
-      12 | 
+      12 |
       13 | it "checks the status with -N" do
    >  14 |   run -1 { true }
       15 | done
-      16 | 
+      16 |
 
  FAIL  test/golden/fixtures/timeout.lsh > stops a stuck command
  test/golden/fixtures/timeout.lsh:4
  the test timed out after 300 ms
 
        2 | import { it, expect } from "../../../mod.lsh"
-       3 | 
+       3 |
    >   4 | it "stops a stuck command" --timeout 300ms do
        5 |   sleep 5
        6 | done
