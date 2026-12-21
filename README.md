@@ -133,7 +133,7 @@ lest finds gaps in lucash and in its bash engine. A gap in a strong rule gets a 
 
 ## Develop
 
-CI runs Lucash 0.6.0 with Z3 on Linux and macOS. Install Z3 to reproduce the
+CI runs Lucash 0.6.0 with Z3 4.15.4 on Linux and macOS. Install Z3 to reproduce the
 proofs locally. Running tests with lest needs only Lucash and `pkill`.
 
 `lsc --verify` checks the predicates in `lib/guards.lsh` that decide which

@@ -14,7 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            solver: x64-glibc-2.39
+            sha256: a41b690e89c343931471506cdc6d957b6044a200fd2d240cc017432afdff7d3e
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            solver: arm64-osx-13.7.6
+            sha256: 8bb3439772cafd75240d61abf255e89122850bab93563d1283b048359ab4e88f
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out
@@ -25,14 +33,8 @@ jobs:
       - name: Install Lucash 0.6.0
         env:
           GH_TOKEN: ${{ github.token }}
+          target: ${{ matrix.target }}
         run: |
-          case "$(uname -s)-$(uname -m)" in
-            Darwin-arm64) target=aarch64-apple-darwin ;;
-            Darwin-x86_64) target=x86_64-apple-darwin ;;
-            Linux-aarch64) target=aarch64-unknown-linux-gnu ;;
-            Linux-x86_64) target=x86_64-unknown-linux-gnu ;;
-            *) echo "no lucash release for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
-          esac
           cd "$RUNNER_TEMP"
           gh release download v0.6.0 -R lucash-org/lucash -p "lucash-$target.tar.gz" -p "lucash-$target.sha256"
           shasum -a 256 -c "lucash-$target.sha256"
@@ -40,14 +42,22 @@ jobs:
           tar -xzf "lucash-$target.tar.gz" -C lucash
           echo "$RUNNER_TEMP/lucash" >> "$GITHUB_PATH"
 
-      - name: Install Z3
+      - name: Install pinned Z3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.solver }}
+          SHA256: ${{ matrix.sha256 }}
+        working-directory: ${{ runner.temp }}
         run: |
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            sudo apt-get update
-            sudo apt-get install -y z3
-          else
-            brew install z3
-          fi
+          version=z3-4.15.4
+          archive="$version-$TARGET"
+          gh release download "$version" -R Z3Prover/z3 -p "$archive.zip"
+          printf '%s  %s.zip\n' "$SHA256" "$archive" | shasum -a 256 -c -
+          unzip -q "$archive.zip" "$archive/bin/*"
+          echo "$RUNNER_TEMP/$archive/bin" >> "$GITHUB_PATH"
+
+      - name: Show tool versions
+        run: |
           lucash --version
           lsc --version
           z3 --version
@@ -73,11 +83,15 @@ jobs:
           broken="$RUNNER_TEMP/broken.lsh"
           sed 's/ensures result == (failed ==/ensures result != (failed ==/' lib/guards.lsh > "$broken"
           lsc --level strong "$broken"
-          if lsc --level strong --verify "$broken" > "$RUNNER_TEMP/counterexample.log" 2>&1; then
-            echo "Expected a counterexample for the inverted run result" >&2
+          report="$RUNNER_TEMP/counterexample.log"
+          code=0
+          lsc --level strong --verify "$broken" > "$report" 2>&1 || code=$?
+          if [[ "$code" != 1 ]] || ! grep -q 'lest-run-passed.*counterexample' "$report"; then
+            cat "$report" >&2
+            echo "Expected a counterexample for lest-run-passed and exit status 1, got status $code" >&2
             exit 1
           fi
-          grep 'lest-run-passed.*counterexample' "$RUNNER_TEMP/counterexample.log"
+          grep 'lest-run-passed.*counterexample' "$report"
 
       - name: Golden event streams
         run: lucash test/golden/check.lsh
