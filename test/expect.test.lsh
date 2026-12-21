@@ -20,6 +20,13 @@ describe "text matchers" do
   it "checks the start" { expect "deploy.sh" to-start-with "deploy" }
   it "checks the end" { expect "deploy.sh" to-end-with ".sh" }
   it "checks empty text" { expect "" to-be-empty }
+  it "keeps wildcard characters literal in text matchers" do
+    expect "α*β[2]" to-contain "*β"
+    expect "α*β[2]" to-start-with "α*"
+    expect "α*β[2]" to-end-with "[2]"
+    expect "abc" not to-contain "*"
+    expect "abc" to-contain ""
+  done
   it "counts characters" { expect "abc" to-have-length 3 }
   it-fails "fails on a bad regular expression" { expect "x" to-match '[' }
   it-fails "fails for text that is not empty" { expect " " to-be-empty }

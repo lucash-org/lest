@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-file-passed } from "../lib/guards.lsh"
 import "./options.lsh"
 import "./style.lsh"
 import { lest-format-time } from "./style.lsh"
@@ -9,7 +10,7 @@ var __lest_tap_count: number = 0
 function lest-default-file(file: string, status: number, milliseconds: number): boolean {
   local time: string = "$(lest-format-time "$milliseconds")"
   local failures: number = "${#__lest_file_failed[@]}"
-  if ((failures == 0 && status == 0)); then
+  if lest-file-passed "$failures" "$status"; then
     printf ' %s✓%s %s %s(%s tests) %s%s\n' "$__lest_green" "$__lest_plain" "$file" "$__lest_dim" "$__lest_file_tests" "$time" "$__lest_plain"
     return 0
   fi

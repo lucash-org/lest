@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-file-passed, lest-run-passed } from "../lib/guards.lsh"
 import "./style.lsh"
 import { lest-format-time } from "./style.lsh"
 import { lest-render-assert, lest-render-header, lest-render-output, lest-render-tail, lest-render-test } from "./render.lsh"
@@ -41,7 +42,7 @@ function lest-summary-file(file: string, status: number, err: string): boolean {
     __lest_broken=$((__lest_broken + 1))
     __lest_blocks+=("$(lest-render-header "$file"; printf ' the file stopped with status %s\n\n' "$status"; lest-render-output stderr "$err")")
   fi
-  if ((status != 0 || ${#__lest_file_failed[@]} > 0)); then
+  if ! lest-file-passed "${#__lest_file_failed[@]}" "$status"; then
     __lest_files_failed=$((__lest_files_failed + 1))
   else
     __lest_files_passed=$((__lest_files_passed + 1))
@@ -79,7 +80,7 @@ export function lest-summary-event(text: string): boolean {
 }
 
 export function lest-summary-ok(): boolean {
-  ((__lest_failed == 0 && __lest_broken == 0 && __lest_files_failed == 0))
+  lest-run-passed "$__lest_failed" "$__lest_broken" "$__lest_files_failed"
 }
 
 function lest-count-part(count: number, label: string, color: string): boolean {

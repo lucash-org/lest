@@ -4,7 +4,7 @@ lest is a test framework for [lucash](https://github.com/lucash-org/lucash), in 
 
 Each file of lest is `# typed: strong`, and lest has no `# lsc-expect-error` line. Thus a strong test file can import lest, and `lsc` checks each call to lest.
 
-> **Status: early.** lest needs lucash 0.5.1 or later. The API can change before version 1.
+> **Status: early.** lest needs Lucash 0.6.0 or later. The API can change before version 1.
 
 ## A test file
 
@@ -133,10 +133,25 @@ lest finds gaps in lucash and in its bash engine. A gap in a strong rule gets a 
 
 ## Develop
 
+CI runs Lucash 0.6.0 with Z3 4.15.4 on Linux and macOS. Install Z3 to reproduce the
+proofs locally. Running tests with lest needs only Lucash and `pkill`.
+
+`lsc --verify` checks the predicates in `lib/guards.lsh` that decide which
+tests run, when a timeout escalates, how text and numeric matchers, arity,
+negation and exit statuses work, and when files and runs pass. CI requires a
+proof for all 18 postconditions and checks that inverting the run result
+produces a counterexample. A successful command alone can include skips.
+
+Failure counts must be nonnegative and file exit codes must be in 0–255.
+Calls that depend on shell state or test blocks can report a skipped proof.
+Lucash checks these preconditions at runtime. The tests and golden
+files cover wiring, regular expressions, process handling and reporter output.
+Z3 models numbers as exact reals, so it does not check runtime rounding or overflow.
+
 ```console
 $ lucash test/golden/check.lsh     # the event streams of the fixtures
 $ lucash bin/lest test             # the tests of lest, with lest
-$ git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong
+$ git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong --verify
 ```
 
 `test/golden/fixtures` holds test files that fail on purpose. Their names do not end with `.test.lsh`, so `lest` does not find them. `test/golden/check.lsh` does not import lest. It runs the fixtures with the runner and compares the output with the files in `test/golden/expected`. `lucash test/golden/check.lsh --update NAME` writes an expected file again. Read the diff before you keep it.

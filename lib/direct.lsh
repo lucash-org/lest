@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-file-passed } from "./guards.lsh"
 import "./state.lsh"
 
 var __lest_direct_failed: number = 0
@@ -46,7 +47,7 @@ export function lest-end-direct(code: number): boolean {
   done < "$__lest_events_file"
   rm -rf "$__lest_tmp_dir"
   printf '\n%s passed, %s failed, %s skipped\n' "$__lest_direct_passed" "$__lest_direct_failed" "$__lest_direct_other"
-  if ((__lest_direct_failed > 0 || code != 0)); then
+  if ! lest-file-passed "$__lest_direct_failed" "$code"; then
     exit 1
   fi
 }
