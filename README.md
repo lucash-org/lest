@@ -4,7 +4,7 @@ lest is a test framework for [lucash](https://github.com/lucash-org/lucash), in 
 
 Each file of lest is `# typed: strong`, and lest has no `# lsc-expect-error` line. Thus a strong test file can import lest, and `lsc` checks each call to lest.
 
-> **Status: early.** lest needs lucash 0.4 or later. The API can change before version 1.
+> **Status: early.** lest needs lucash 0.5.1 or later. The API can change before version 1.
 
 ## A test file
 
@@ -135,8 +135,8 @@ lest finds gaps in lucash and in its bash engine. A gap in a strong rule gets a 
 
 ```console
 $ lucash test/golden/check.lsh     # the event streams of the fixtures
-$ lucash bin/lest.lsh test         # the tests of lest, with lest
-$ git ls-files -z '*.lsh' | xargs -0 lsc --level strong
+$ lucash bin/lest test             # the tests of lest, with lest
+$ git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong
 ```
 
 `test/golden/fixtures` holds test files that fail on purpose. Their names do not end with `.test.lsh`, so `lest` does not find them. `test/golden/check.lsh` does not import lest. It runs the fixtures with the runner and compares the output with the files in `test/golden/expected`. `lucash test/golden/check.lsh --update NAME` writes an expected file again. Read the diff before you keep it.
