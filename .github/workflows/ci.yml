@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the latest lucash release
+      - name: Install Lucash 0.6.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -34,22 +34,50 @@ jobs:
             *) echo "no lucash release for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
           esac
           cd "$RUNNER_TEMP"
-          gh release download -R lucash-org/lucash -p "lucash-$target.tar.gz" -p "lucash-$target.sha256"
+          gh release download v0.6.0 -R lucash-org/lucash -p "lucash-$target.tar.gz" -p "lucash-$target.sha256"
           shasum -a 256 -c "lucash-$target.sha256"
           mkdir -p lucash
           tar -xzf "lucash-$target.tar.gz" -C lucash
           echo "$RUNNER_TEMP/lucash" >> "$GITHUB_PATH"
 
-      - name: Show the lucash version
-        run: lucash --version
-
-      - name: Check each file at the strong level
+      - name: Install Z3
         run: |
-          git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y z3
+          else
+            brew install z3
+          fi
+          lucash --version
+          lsc --version
+          z3 --version
+
+      - name: Type-check every file and verify contracts
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/proofs.log"
+          git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong --verify 2>&1 | tee "$report"
+          expected=$(grep -cE '^[[:space:]]+ensures ' lib/guards.lsh || true)
+          proven=$(grep -c '^lib/guards.lsh:.*: note: proven .ensures ' "$report" || true)
+          if (( expected < 18 || proven != expected )) || grep -q '^lib/guards.lsh:.*verification skipped' "$report"; then
+            echo "Incomplete verification ($proven of $expected guard contracts proven)" >&2
+            exit 1
+          fi
           if git grep -n 'lsc-expect-error' -- '*.lsh' bin/lest; then
             echo "lest has no escape hatch: remove each lsc-expect-error line" >&2
             exit 1
           fi
+
+      - name: Require a counterexample for an inverted run result
+        run: |
+          broken="$RUNNER_TEMP/broken.lsh"
+          sed 's/ensures result == (failed ==/ensures result != (failed ==/' lib/guards.lsh > "$broken"
+          lsc --level strong "$broken"
+          if lsc --level strong --verify "$broken" > "$RUNNER_TEMP/counterexample.log" 2>&1; then
+            echo "Expected a counterexample for the inverted run result" >&2
+            exit 1
+          fi
+          grep 'lest-run-passed.*counterexample' "$RUNNER_TEMP/counterexample.log"
 
       - name: Golden event streams
         run: lucash test/golden/check.lsh

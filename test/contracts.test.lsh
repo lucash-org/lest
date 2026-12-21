@@ -1,0 +1,66 @@
+# typed: strong
+import { it, run } from "../mod.lsh"
+import { lest-run-passed, lest-file-passed, lest-in-focus, lest-line-selected, lest-order-matches, lest-status-matches, lest-assertion-passed, lest-should-skip, lest-deadline-reached, lest-grace-expired } from "../lib/guards.lsh"
+
+it "requires clean tests, files and setup for a passing run" do
+  run -0 { lest-run-passed 0 0 0 }
+  run -1 { lest-run-passed 1 0 0 }
+  run -1 { lest-run-passed 0 1 0 }
+  run -1 { lest-run-passed 0 0 1 }
+  run -0 { lest-file-passed 0 0 }
+  run -1 { lest-file-passed 1 0 }
+  run -1 { lest-file-passed 0 127 }
+done
+
+it "rejects invalid failure counts and out-of-range shell statuses" do
+  local negative: number = -1
+  local overflow: number = 256
+  run -2 { lest-run-passed 0 "$negative" 0 }
+  run -2 { lest-file-passed "$negative" 0 }
+  run -2 { lest-file-passed 0 "$overflow" }
+  run -1 { lest-file-passed 0 255 }
+done
+
+it "selects only focused tests and descendants when focus is active" do
+  run -0 { lest-in-focus "" test "" }
+  run -1 { lest-in-focus 1 test "" }
+  run -0 { lest-in-focus 1 only "" }
+  run -0 { lest-in-focus 1 test 1 }
+  run -0 { lest-should-skip skip "" }
+  run -0 { lest-should-skip only 1 }
+  run -1 { lest-should-skip only "" }
+done
+
+it "matches a test or ancestor line without matching part of a number" do
+  run -0 { lest-line-selected "" " 12 2 " }
+  run -0 { lest-line-selected " 2 " " 2 " }
+  run -0 { lest-line-selected " 12 " " 12 14 2 " }
+  run -1 { lest-line-selected " 2 " " 12 21 5 " }
+done
+
+it "orders numbers and negates only valid matcher outcomes" do
+  run -0 { lest-order-matches -2.5 -1 less }
+  run -0 { lest-order-matches 1 1.0 equal }
+  run -1 { lest-order-matches 1 1 greater }
+  run -0 { lest-order-matches 2 1 greater }
+  run -0 { lest-assertion-passed 0 "" }
+  run -1 { lest-assertion-passed 0 "not " }
+  run -0 { lest-assertion-passed 1 "not " }
+  run -1 { lest-assertion-passed 1 "" }
+  run -1 { lest-assertion-passed 2 "not " }
+done
+
+it "distinguishes unrestricted, inverted and exact command status" do
+  run -0 { lest-status-matches 127 "" }
+  run -1 { lest-status-matches 0 "!" }
+  run -0 { lest-status-matches 42 "!" }
+  run -0 { lest-status-matches 3 3 }
+  run -1 { lest-status-matches 3 03 }
+done
+
+it "starts timeout handling at the deadline and escalates strictly after grace" do
+  run -1 { lest-deadline-reached 9 10 }
+  run -0 { lest-deadline-reached 10 10 }
+  run -1 { lest-grace-expired 2000010 10 }
+  run -0 { lest-grace-expired 2000011 10 }
+done

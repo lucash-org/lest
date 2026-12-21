@@ -1,0 +1,154 @@
+# typed: strong
+export function lest-run-passed(failed: number, broken: number, failed_files: number): boolean
+  requires failed >= 0 && broken >= 0 && failed_files >= 0
+  ensures result == (failed == 0 && broken == 0 && failed_files == 0)
+{
+  if (failed != 0 || broken != 0 || failed_files != 0) {
+    return 1
+  }
+  return 0
+}
+
+export function lest-file-passed(failures: number, code: number): boolean
+  requires failures >= 0 && code >= 0 && code <= 255
+  ensures result == (code == 0 && failures == 0)
+{
+  if (failures != 0 || code != 0) {
+    return 1
+  }
+  return 0
+}
+
+export function lest-in-focus(mode: string, kind: string, suite: string): boolean
+  ensures result == (mode == "" || kind == "only" || suite != "")
+{
+  if (mode != "" && kind != "only" && suite == "") {
+    return 1
+  }
+  return 0
+}
+
+export function lest-line-selected(filter: string, lines: string): boolean
+  ensures result == (filter == "" || lines.includes(filter))
+{
+  if (filter == "") {
+    return 0
+  }
+  if (lines.includes(filter)) {
+    return 0
+  }
+  return 1
+}
+
+export function lest-should-skip(kind: string, suite: string): boolean
+  ensures result == (kind == "skip" || suite != "")
+{
+  if (kind != "skip" && suite == "") {
+    return 1
+  }
+  return 0
+}
+
+export function lest-order-matches(actual: number, expected: number, order: "less" | "equal" | "greater"): boolean
+  ensures result == ((order == "less" && actual < expected) || (order == "greater" && actual > expected) || (order == "equal" && actual == expected))
+{
+  if (actual < expected) {
+    if (order == "less") {
+      return 0
+    }
+    return 1
+  }
+  if (actual > expected) {
+    if (order == "greater") {
+      return 0
+    }
+    return 1
+  }
+  if (order == "equal") {
+    return 0
+  }
+  return 1
+}
+
+export function lest-assertion-passed(code: number, negate: string): boolean
+  ensures !result || code == 0 || code == 1
+  ensures result == ((negate == "" && code == 0) || (negate != "" && code == 1))
+{
+  if (negate == "") {
+    if (code == 0) {
+      return 0
+    }
+  } else if (code == 1) {
+    return 0
+  }
+  return 1
+}
+
+export function lest-status-matches(code: string, expected: string): boolean
+  ensures result == (expected == "" || (expected == "!" && code != "0") || expected == code)
+{
+  if (expected == "" || expected == code) {
+    return 0
+  }
+  if (expected == "!" && code != "0") {
+    return 0
+  }
+  return 1
+}
+
+export function lest-deadline-reached(now: number, deadline: number): boolean
+  ensures result == (now >= deadline)
+{
+  if (now < deadline) {
+    return 1
+  }
+  return 0
+}
+
+export function lest-grace-expired(now: number, deadline: number): boolean
+  ensures result == (now > deadline + 2000000)
+  ensures !result || now > deadline
+{
+  if (now - deadline > 2000000) {
+    return 0
+  }
+  return 1
+}
+
+export function lest-text-matches(matcher: "to-be" | "to-be-empty" | "to-contain" | "to-start-with" | "to-end-with", actual: string, expected: string): boolean
+  ensures matcher != "to-be" || result == (actual == expected)
+  ensures matcher != "to-be-empty" || result == (actual.length == 0)
+  ensures matcher != "to-contain" || result == actual.includes(expected)
+  ensures matcher != "to-start-with" || result == actual.startsWith(expected)
+  ensures matcher != "to-end-with" || result == actual.endsWith(expected)
+{
+  if (matcher == "to-be" && actual == expected) {
+    return 0
+  }
+  if (matcher == "to-be-empty" && actual == "") {
+    return 0
+  }
+  if (matcher == "to-contain" && actual.includes(expected)) {
+    return 0
+  }
+  if (matcher == "to-start-with" && actual.startsWith(expected)) {
+    return 0
+  }
+  if (matcher == "to-end-with" && actual.endsWith(expected)) {
+    return 0
+  }
+  return 1
+}
+
+export function lest-valid-arity(matcher: string, words: number): boolean
+  requires words >= 0
+  ensures result == (matcher == "to-be-empty" ? words == 1 : words == 2)
+{
+  if (words == 1 && matcher == "to-be-empty") {
+    return 0
+  }
+  if (words == 2 && matcher != "to-be-empty") {
+    return 0
+  }
+  return 1
+}

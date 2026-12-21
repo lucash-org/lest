@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-in-focus, lest-line-selected, lest-should-skip } from "./guards.lsh"
 import "./state.lsh"
 import { lest-set-test, lest-enter-test } from "./state.lsh"
 import { lest-emit-test, lest-emit-end } from "./events.lsh"
@@ -8,12 +9,8 @@ function lest-selected(line: number, path: string, kind: string): boolean {
   if [[ -n "$__lest_name_filter" ]] && ! [[ "$path" =~ $__lest_name_filter ]]; then
     return 1
   fi
-  if [[ -n "$__lest_line_filter" && "$line" != "$__lest_line_filter" && "$__lest_suite_lines " != *" $__lest_line_filter "* ]]; then
-    return 1
-  fi
-  if [[ -n "$__lest_only_mode" && "$kind" != only && -z "$__lest_in_focus" ]]; then
-    return 1
-  fi
+  lest-line-selected "${__lest_line_filter:+ $__lest_line_filter }" "$__lest_suite_lines $line " || return 1
+  lest-in-focus "$__lest_only_mode" "$kind" "$__lest_in_focus"
 }
 
 function lest-milliseconds(text: string): string {
@@ -111,7 +108,7 @@ export function lest-test(__lest_file: string, __lest_line: number, __lest_kind:
     lest-emit-test test:list
     return 0
   fi
-  if [[ "$__lest_kind" == skip || -n "$__lest_in_skip" ]]; then
+  if lest-should-skip "$__lest_kind" "$__lest_in_skip"; then
     lest-emit-end skip "" 0 "" ""
     return 0
   fi

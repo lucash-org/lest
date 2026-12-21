@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-order-matches, lest-assertion-passed, lest-text-matches, lest-valid-arity } from "./guards.lsh"
 import { lest-fail } from "./hooks.lsh"
 
 const __lest_matchers: string = "to-be, to-equal, to-contain, to-match, to-start-with, to-end-with, to-be-empty, to-have-length, to-be-greater-than, or to-be-less-than"
@@ -7,21 +8,11 @@ function lest-is-number(text: string): boolean {
   [[ "$text" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]
 }
 
-function lest-order(actual: number, expected: number): string {
-  if (actual < expected) {
-    echo less
-  } else if (actual > expected) {
-    echo greater
-  } else {
-    echo equal
-  }
-}
-
-function lest-ordered(actual: string, expected: string, order: string): boolean {
+function lest-ordered(actual: string, expected: string, order: "less" | "equal" | "greater"): boolean {
   if ! lest-is-number "$actual" || ! lest-is-number "$expected"; then
     return 2
   fi
-  [[ "$(lest-order "$actual" "$expected")" == "$order" ]]
+  lest-order-matches "$actual" "$expected" "$order"
 }
 
 function lest-equal(actual: string, expected: string): boolean {
@@ -43,13 +34,9 @@ function lest-regex(actual: string, expected: string): boolean {
 
 function lest-match(matcher: string, actual: string, expected: string): boolean {
   case "$matcher" in
-    to-be) [[ "$actual" == "$expected" ]] ;;
+    to-be | to-contain | to-start-with | to-end-with | to-be-empty) lest-text-matches "$matcher" "$actual" "$expected" ;;
     to-equal) lest-equal "$actual" "$expected" ;;
-    to-contain) [[ "$actual" == *"$expected"* ]] ;;
     to-match) lest-regex "$actual" "$expected" ;;
-    to-start-with) [[ "$actual" == "$expected"* ]] ;;
-    to-end-with) [[ "$actual" == *"$expected" ]] ;;
-    to-be-empty) [[ -z "$actual" ]] ;;
     to-have-length) [[ "${#actual}" == "$expected" ]] ;;
     to-be-greater-than) lest-ordered "$actual" "$expected" greater ;;
     to-be-less-than) lest-ordered "$actual" "$expected" less ;;
@@ -79,8 +66,8 @@ function lest-mismatch-message(words: string, actual: string, expected: string):
   printf 'expected "%s" %s "%s"' "$actual" "${words//-/ }" "$expected"
 }
 
-function lest-arity-message(matcher: string, takes: number, gives: number): string {
-  if ((takes == 0)); then
+function lest-arity-message(matcher: string, gives: number): string {
+  if [[ "$matcher" == to-be-empty ]]; then
     printf '%s takes no value, but the call gives %s' "$matcher" "$gives"
     return 0
   fi
@@ -95,22 +82,15 @@ export function lest-expect(file: string, line: number, actual: string, ...words
   fi
   local matcher: string = "${words[0]-}"
   local expected: string = "${words[1]-}"
-  local arity: number = 2
-  if [[ "$matcher" == to-be-empty ]]; then
-    arity=1
-  fi
-  if ((${#words[@]} != arity)); then
-    lest-fail "$file" "$line" "$negate$matcher" "$actual" "$expected" "$(lest-arity-message "$matcher" "$((arity - 1))" "$((${#words[@]} - 1))")"
+  if ! lest-valid-arity "$matcher" "${#words[@]}"; then
+    lest-fail "$file" "$line" "$negate$matcher" "$actual" "$expected" "$(lest-arity-message "$matcher" "$((${#words[@]} - 1))")"
   fi
   lest-match "$matcher" "$actual" "$expected"
   local code: number = "$?"
   if ((code > 1)); then
     lest-fail "$file" "$line" "$negate$matcher" "$actual" "$expected" "$(lest-failure-message "$code" "$matcher" "$actual" "$expected")"
   fi
-  if [[ -n "$negate" ]]; then
-    code=$((1 - code))
-  fi
-  if ((code == 1)); then
+  if ! lest-assertion-passed "$code" "$negate"; then
     lest-fail "$file" "$line" "$negate$matcher" "$actual" "$expected" "$(lest-mismatch-message "$negate$matcher" "$actual" "$expected")"
   fi
 }

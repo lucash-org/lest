@@ -1,14 +1,13 @@
 # typed: strong
+import { lest-status-matches } from "./guards.lsh"
 import "./state.lsh"
 import { lest-set-run } from "./state.lsh"
 import { lest-fail } from "./hooks.lsh"
 
 function lest-status-error(code: number, want: string): string {
-  if [[ "$want" == "!" && "$code" == 0 ]]; then
+  lest-status-matches "$code" "${want#-}" && return 0
+  if [[ "$want" == "!" ]]; then
     echo "expected a status other than 0, but the status is 0"
-    return 0
-  fi
-  if [[ -z "$want" || "$want" == "!" || "$code" == "${want#-}" ]]; then
     return 0
   fi
   echo "expected the status ${want#-}, but the status is $code"

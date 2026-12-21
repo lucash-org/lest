@@ -1,4 +1,5 @@
 # typed: strong
+import { lest-deadline-reached, lest-grace-expired } from "./guards.lsh"
 import "./state.lsh"
 
 function lest-tick(): boolean {
@@ -8,8 +9,9 @@ function lest-tick(): boolean {
   local deadline: string = ""
   local limit: string = ""
   read -r dir deadline limit <<< "$current" || return 0
+  [[ "$deadline" =~ ^-?[0-9]+$ ]] || return 0
   local now: number = "${EPOCHREALTIME/./}"
-  if ((now < deadline)); then
+  if ! lest-deadline-reached "$now" "$deadline"; then
     return 0
   fi
   if [[ ! -e "$dir/timeout" ]]; then
@@ -17,7 +19,7 @@ function lest-tick(): boolean {
     pkill -TERM -P "$$" 2> /dev/null
     return 0
   fi
-  if ((now > deadline + 2000000)); then
+  if lest-grace-expired "$now" "$deadline"; then
     printf 'the test timed out after %s ms, and lest stopped the file' "$limit" > "$__lest_tmp_dir/stopped"
     kill -KILL "$$"
   fi
