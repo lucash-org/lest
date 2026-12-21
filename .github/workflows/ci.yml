@@ -45,8 +45,8 @@ jobs:
 
       - name: Check each file at the strong level
         run: |
-          git ls-files -z '*.lsh' | xargs -0 lsc --level strong
-          if git grep -n 'lsc-expect-error' -- '*.lsh'; then
+          git ls-files -z '*.lsh' bin/lest | xargs -0 lsc --level strong
+          if git grep -n 'lsc-expect-error' -- '*.lsh' bin/lest; then
             echo "lest has no escape hatch: remove each lsc-expect-error line" >&2
             exit 1
           fi
@@ -55,4 +55,4 @@ jobs:
         run: lucash test/golden/check.lsh
 
       - name: The tests of lest
-        run: lucash bin/lest.lsh test
+        run: lucash bin/lest test
