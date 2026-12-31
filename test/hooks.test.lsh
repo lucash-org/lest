@@ -2,6 +2,8 @@
 import { describe, it, expect, before-all, before-each, after-each, cleanup } from "../mod.lsh"
 
 var trail: string = ""
+# The suite and its hooks deliberately share this state in a subshell.
+var folder: string = ""
 
 before-all { trail="all" }
 before-each { trail="$trail outer" }
@@ -19,7 +21,6 @@ describe "hooks" do
 done
 
 describe "a test" do
-  var folder: string = ""
   before-each { folder="$(mktemp -d)" }
   after-each { rm -rf "$folder" }
 

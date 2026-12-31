@@ -1,6 +1,9 @@
 # typed: strong
 import { describe, it, it-fails, expect, run } from "../mod.lsh"
 
+# The run test intentionally mutates shared state in its child subshell.
+var place: string = "before"
+
 describe "run" do
   it "keeps the status, the output, and the error output" do
     run { echo out; echo err >&2; return 4 }
@@ -16,8 +19,8 @@ describe "run" do
   done
 
   it "runs the block in a subshell" do
-    local place: string = before
-    run { place=after }
+    run { place=after; printf '%s\n' "$place" }
+    expect "$output" to-be after
     expect "$place" to-be before
   done
 
